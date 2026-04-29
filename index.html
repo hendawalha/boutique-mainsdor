@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mains d'Or — Créations Personnalisées</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- LIEN VERS LE CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <!-- OVERLAY PANIER -->
+  <div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+
+  <!-- ========== PANIER DRAWER ========== -->
+  <div id="cart-drawer">
+    <div class="cart-hd">
+      <span class="cart-hd-title">Mon Panier</span>
+      <button class="cart-x" onclick="closeCart()">×</button>
+    </div>
+    <div class="cart-body" id="cart-body"></div>
+    <div class="cart-ft" id="cart-ft" style="display:none">
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="cart-total-val">0 DT</span>
+      </div>
+      <button class="btn-checkout" onclick="openCheckout()">Commander →</button>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CHECKOUT ========== -->
+  <div id="checkout-bg" onclick="closeCheckoutBg(event)">
+    <div class="checkout-box">
+      <button class="checkout-close" onclick="closeCheckout()">×</button>
+      <div id="checkout-form-area">
+        <h3>Finaliser la commande</h3>
+        <div class="fg2-row">
+          <div class="fg2">
+            <label>Prénom *</label>
+            <input type="text" id="co-prenom" placeholder="Ahmed">
+          </div>
+          <div class="fg2">
+            <label>Nom *</label>
+            <input type="text" id="co-nom" placeholder="Ben Ali">
+          </div>
+        </div>
+        <div class="fg2">
+          <label>Téléphone *</label>
+          <input type="tel" id="co-tel" placeholder="+216 XX XXX XXX">
+        </div>
+        <div class="fg2">
+          <label>Adresse de livraison *</label>
+          <input type="text" id="co-adresse" placeholder="Rue, Ville, Code postal">
+        </div>
+        <div class="fg2">
+          <label>Mode de paiement *</label>
+          <select id="co-paiement">
+            <option value="">Choisir...</option>
+            <option>Paiement à la livraison</option>
+            <option>Virement bancaire</option>
+            <option>PayTech</option>
+          </select>
+        </div>
+        <div class="order-summary" id="order-summary"></div>
+        <button class="btn-pay" onclick="confirmOrder()">✦ Confirmer la commande</button>
+      </div>
+      <div class="order-done" id="order-done">
+        <span class="done-icon">🎉</span>
+        <h3>Commande confirmée !</h3>
+        <p>Merci pour votre confiance.<br>Vous serez contacté(e) sous 24h.</p>
+        <button class="btn-dark" style="margin-top:24px" onclick="closeCheckout()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL DETAIL PRODUIT ========== -->
+  <div id="modal-bg" onclick="closeBg(event)">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-body">
+        <div class="modal-img" id="m-img"></div>
+        <div class="modal-info">
+          <span class="modal-cat" id="m-cat"></span>
+          <div class="modal-name" id="m-name"></div>
+          <div class="modal-price" id="m-price"></div>
+          <div class="modal-desc" id="m-desc"></div>
+          <button class="modal-add" id="m-add-btn">Ajouter au panier 🛒</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav id="nav">
+    <a class="logo" href="#hero">Mains d'<em>Or</em></a>
+    <ul class="nav-links">
+      <li><a href="#categories">Catégories</a></li>
+      <li><a href="#products">Boutique</a></li>
+      <li><a href="#perso">Personnaliser</a></li>
+      <li><a href="#avis">Avis</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="openCart()" title="Panier">
+        🛒
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="btn-dark" onclick="goTo('#perso')">Commande perso</button>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    </div>
+  </nav>
+
+  <!-- Menu Mobile -->
+  <div class="mobile-menu" id="mob-menu">
+    <a href="#categories" onclick="closeMob()">Catégories</a>
+    <a href="#products"   onclick="closeMob()">Boutique</a>
+    <a href="#perso"      onclick="closeMob()">Personnaliser</a>
+    <a href="#avis"       onclick="closeMob()">Avis</a>
+    <a href="#contact"    onclick="closeMob()">Contact</a>
+  </div>
+
+  <!-- ========== HERO ========== -->
+  <section id="hero">
+    <div class="hero-watermark">HANDMADE</div>
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag">Créations artisanales</div>
+        <h1 class="hero-title">
+          Chaque pièce<br>est une <em>histoire</em><br>unique.
+        </h1>
+        <p class="hero-desc">
+          Vêtements, sacs, accessoires et bijoux faits à la main avec amour.
+          Chaque création est unique et peut être personnalisée.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="goTo('#products')">Découvrir la boutique</button>
+          <button class="btn-outline" onclick="goTo('#perso')">Commande personnalisée</button>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num" data-target="120">0</div>
+            <div class="stat-lbl">Créations</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="85">0</div>
+            <div class="stat-lbl">Clientes</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="100">0</div>
+            <div class="stat-lbl">% Fait main</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="hero-img">
+          🧵
+          <div class="hero-badge">Fait<br>Main<br>✦</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CATEGORIES ========== -->
+  <section id="categories">
+    <div class="inner">
+      <div class="sec-center reveal">
+        <span class="sec-tag">Collections</span>
+        <h2 class="sec-title">Nos <em>créations</em></h2>
+      </div>
+      <div class="cats-grid">
+        <div class="cat-card reveal" onclick="filterAndGo('vetements')">
+          <span class="cat-icon">👗</span>
+          <div class="cat-name">Vêtements</div>
+          <div class="cat-count">8 créations</div>
+        </div>
+        <div class="cat-card reveal" onclick="filterAndGo('sacs')">
+          <span class="cat-icon">👜</span>
+          <div class="cat-name">Sacs & Pochettes</div>
+          <div class="cat-count">6 créations</div>
+        </div>
+        <div class="cat-card reveal" onclick="filterAndGo('bijoux')">
+          <span class="cat-icon">💎</span>
+          <div class="cat-name">Bijoux</div>
+          <div class="cat-count">10 créations</div>
+        </div>
+        <div class="cat-card reveal" onclick="filterAndGo('accessoires')">
+          <span class="cat-icon">🎀</span>
+          <div class="cat-name">Accessoires</div>
+          <div class="cat-count">7 créations</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRODUCTS ========== -->
+  <section id="products">
+    <div class="inner">
+      <div class="sec-center reveal">
+        <span class="sec-tag">Boutique</span>
+        <h2 class="sec-title">Nos <em>pièces</em> disponibles</h2>
+      </div>
+      <div class="prod-controls reveal">
+        <div class="filter-row" id="filter-row">
+          <button class="ftab active" onclick="filter('all', this)">Tout</button>
+          <button class="ftab" onclick="filter('vetements', this)">Vêtements</button>
+          <button class="ftab" onclick="filter('sacs', this)">Sacs</button>
+          <button class="ftab" onclick="filter('bijoux', this)">Bijoux</button>
+          <button class="ftab" onclick="filter('accessoires', this)">Accessoires</button>
+        </div>
+        <select class="sort-sel" onchange="sortProds(this.value)">
+          <option value="">Trier par...</option>
+          <option value="asc">Prix croissant</option>
+          <option value="desc">Prix décroissant</option>
+          <option value="name">Nom A–Z</option>
+        </select>
+      </div>
+      <div class="prod-grid" id="prod-grid"></div>
+    </div>
+  </section>
+
+  <!-- ========== PERSONNALISATION ========== -->
+  <section id="perso">
+    <div class="perso-grid">
+      <!-- Gauche -->
+      <div class="reveal">
+        <span class="perso-tag">Sur mesure</span>
+        <h2 class="perso-title">Créez votre<br>pièce <em>unique</em></h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-h">Choisissez le produit</div>
+              <div class="step-p">Vêtement, sac, bijou ou accessoire.</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-h">Décrivez vos envies</div>
+              <div class="step-p">Couleurs, matières, taille, inscription, motif...</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-h">On vous recontacte</div>
+              <div class="step-p">Sous 24h pour confirmer les détails et le prix.</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-h">Recevez votre création</div>
+              <div class="step-p">Votre pièce unique, fabriquée à la main, livrée chez vous.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Droite : Formulaire -->
+      <div class="reveal">
+        <div class="perso-form-box">
+          <div id="perso-form-inner">
+            <h3>Demande de<br>personnalisation</h3>
+            <div class="fg-row">
+              <div class="fg">
+                <label>Prénom *</label>
+                <input type="text" id="p-prenom" placeholder="Votre prénom">
+              </div>
+              <div class="fg">
+                <label>Nom *</label>
+                <input type="text" id="p-nom" placeholder="Votre nom">
+              </div>
+            </div>
+            <div class="fg">
+              <label>Email *</label>
+              <input type="email" id="p-email" placeholder="votre@email.com">
+            </div>
+            <div class="fg">
+              <label>Téléphone</label>
+              <input type="tel" id="p-tel" placeholder="+216 XX XXX XXX">
+            </div>
+            <div class="fg">
+              <label>Type de produit *</label>
+              <select id="p-type">
+                <option value="">Choisir...</option>
+                <option>Vêtement (robe, haut, pantalon...)</option>
+                <option>Sac / Pochette</option>
+                <option>Bijou (collier, bracelet, bague...)</option>
+                <option>Accessoire (ceinture, foulard...)</option>
+                <option>Autre</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Description de votre idée *</label>
+              <textarea id="p-desc" placeholder="Couleurs, matière, taille, inscription..."></textarea>
+            </div>
+            <div class="fg">
+              <label>Budget estimé (DT)</label>
+              <input type="text" id="p-budget" placeholder="Ex: 50 – 100 DT">
+            </div>
+            <button class="btn-submit" onclick="submitPerso()">✦ Envoyer ma demande</button>
+          </div>
+          <div class="form-ok" id="perso-ok">
+            <span class="ok-icon">✨</span>
+            <p>Demande envoyée !</p>
+            <small>Nous vous contactons sous 24h.</small><br><br>
+            <button class="btn-submit" style="max-width:200px;margin:0 auto" onclick="resetPerso()">Nouvelle demande</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== AVIS ========== -->
+  <section id="avis">
+    <div class="inner">
+      <div class="sec-center reveal">
+        <span class="sec-tag">Témoignages</span>
+        <h2 class="sec-title">Ce que disent<br>nos <em>clientes</em></h2>
+      </div>
+      <div class="avis-grid">
+        <div class="avis-card reveal">
+          <div class="stars">★★★★★</div>
+          <div class="avis-txt">"La robe que j'ai commandée est absolument magnifique. La qualité des broderies est incroyable !"</div>
+          <div class="avis-author">
+            <div class="avis-av">👩</div>
+            <div>
+              <div class="avis-name">Sarra B.</div>
+              <div class="avis-date">Mars 2025</div>
+            </div>
+          </div>
+        </div>
+        <div class="avis-card reveal">
+          <div class="stars">★★★★★</div>
+          <div class="avis-txt">"Mon sac personnalisé avec mon prénom brodé est unique. Tout le monde me demande où je l'ai acheté !"</div>
+          <div class="avis-author">
+            <div class="avis-av">👩‍🦱</div>
+            <div>
+              <div class="avis-name">Nour M.</div>
+              <div class="avis-date">Février 2025</div>
+            </div>
+          </div>
+        </div>
+        <div class="avis-card reveal">
+          <div class="stars">★★★★★</div>
+          <div class="avis-txt">"Les bijoux sont délicats et élégants. J'ai offert un bracelet à ma sœur, elle a adoré !"</div>
+          <div class="avis-author">
+            <div class="avis-av">👧</div>
+            <div>
+              <div class="avis-name">Yasmine K.</div>
+              <div class="avis-date">Janvier 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONTACT ========== -->
+  <section id="contact">
+    <div class="inner">
+      <div class="sec-center reveal">
+        <span class="sec-tag">Nous trouver</span>
+        <h2 class="sec-title">Toujours<br>à votre <em>écoute</em></h2>
+      </div>
+      <div class="contact-cards">
+        <div class="cc reveal">
+          <span class="cc-icon">📍</span>
+          <div class="cc-lbl">Localisation</div>
+          <div class="cc-val">Tunis, Tunisie</div>
+        </div>
+        <div class="cc reveal">
+          <span class="cc-icon">📱</span>
+          <div class="cc-lbl">WhatsApp</div>
+          <div class="cc-val">+216 XX XXX XXX</div>
+        </div>
+        <div class="cc reveal">
+          <span class="cc-icon">📸</span>
+          <div class="cc-lbl">Instagram</div>
+          <div class="cc-val">@mainsdor.tn</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <span class="footer-logo">Mains d'<em>Or</em></span>
+        <p class="footer-about">Créations artisanales faites à la main en Tunisie. Chaque pièce est unique, conçue avec passion.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Boutique</h4>
+        <ul>
+          <li><a href="#products" onclick="filter('vetements',null)">Vêtements</a></li>
+          <li><a href="#products" onclick="filter('sacs',null)">Sacs</a></li>
+          <li><a href="#products" onclick="filter('bijoux',null)">Bijoux</a></li>
+          <li><a href="#products" onclick="filter('accessoires',null)">Accessoires</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#perso">Personnalisation</a></li>
+          <li><a href="#contact">Livraison</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Informations</h4>
+        <ul>
+          <li><a href="#hero">À propos</a></li>
+          <li><a href="#avis">Avis clients</a></li>
+          <li><a href="#contact">Nous trouver</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Mains d'Or — Fait avec ❤️ en Tunisie</span>
+      <div class="socials">
+        <div class="soc" onclick="showToast('Instagram : @mainsdor.tn')">📸</div>
+        <div class="soc" onclick="showToast('WhatsApp : +216 XX XXX XXX')">💬</div>
+        <div class="soc" onclick="showToast('Facebook : Mains d\'Or')">📘</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIEN VERS LE JAVASCRIPT -->
+  <script src="script.js"></script>
+
+</body>
+</html>
